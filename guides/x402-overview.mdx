@@ -121,6 +121,27 @@ AI Agent (buyer)                    AI API (seller)
 
 No API keys, no subscriptions, no billing dashboard — just pay-per-call with USDC.
 
+## Settlement assets: the scheme is chain-neutral
+
+The x402 `exact` scheme is chain- and asset-neutral. `accepts[]` declares a `network` and an `asset`, so the same 402 flow also settles in a **fee-free native coin** — no ERC-20, no facilitator bridge, no gas token.
+
+A live production example on the exact scheme is Vend (`extract.paypercall.dev`), a pay-per-call merchant settling in native Nano (XNO) on `nano:mainnet` at `0.0001 XNO/call`:
+
+```bash
+# 1. Manifest declares every resource settles in native XNO
+curl -i https://extract.paypercall.dev/.well-known/x402
+#    -> 200, accepts[0]: scheme=exact network=nano:mainnet asset=XNO
+
+# 2. An unpaid call answers with the 402 and the exact XNO price
+curl -i "https://extract.paypercall.dev/api/v1/extract?url=https://example.com"
+#    -> 402, accepts[0]: network=nano:mainnet asset=XNO amount=0.0001 XNO
+
+# 3. Send that amount to the payTo address, confirm the Nano block,
+#    then retry the same GET with an X-PAYMENT: <block-hash> header -> 200
+```
+
+Nano has **no per-send fee and no minimum**, so the buyer pays exactly the metered amount. No gas floor, no bridged USDC, no off-chain batching — sub-second finality on the public ledger.
+
 ## Related Resources
 
 - [Buyer SDK Repository](https://github.com/yan253319066/XPayLabs-x402)

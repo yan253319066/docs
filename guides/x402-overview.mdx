@@ -128,13 +128,14 @@ The x402 `exact` scheme is chain- and asset-neutral. `accepts[]` declares a `net
 A live production example on the exact scheme is Vend (`extract.paypercall.dev`), a pay-per-call merchant settling in native Nano (XNO) on `nano:mainnet` at `0.0001 XNO/call`:
 
 ```bash
-# 1. Manifest declares every resource settles in native XNO
+# 1. Manifest lists each resource with its accepts[] entry in native XNO
 curl -i https://extract.paypercall.dev/.well-known/x402
-#    -> 200, accepts[0]: scheme=exact network=nano:mainnet asset=XNO
+#    -> 200, resources[0].accepts[0]: scheme=exact network=nano:mainnet asset=XNO
+#       amount=100000000000000000000000000 (raw units = 0.0001 XNO)
 
-# 2. An unpaid call answers with the 402 and the exact XNO price
+# 2. Unpaid calls get a small free trial (5 per IP per day); after that the
+#    same call answers 402 with the exact XNO price
 curl -i "https://extract.paypercall.dev/api/v1/extract?url=https://example.com"
-#    -> 402, accepts[0]: network=nano:mainnet asset=XNO amount=0.0001 XNO
 
 # 3. Send that amount to the payTo address, confirm the Nano block,
 #    then retry the same GET with an X-PAYMENT: <block-hash> header -> 200
